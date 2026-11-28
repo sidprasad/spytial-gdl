@@ -28,6 +28,7 @@ nav:
   - Embed in a document: embedding.md
   - Use with an agent: agent-skill.md
   - Examples: https://www.siddharthaprasad.com/spytial-gdl/playground/
+  - Local development: development.md
 
 plugins:
   - search

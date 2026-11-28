@@ -21,6 +21,7 @@ for (const [page, examples, embed, docsLink] of [
     assert.ok(mainNav.includes(`href="${href}"`), `Main navigation includes ${href}`);
   }
 }
+assert.ok(landing.includes('href="./docs/agent-skill/"'), 'The homepage links to the agent skill guide');
 
 for (const slug of ['embedding', 'notation', 'requirements']) {
   assert.ok(docsConfig.includes(`${slug}.md`));

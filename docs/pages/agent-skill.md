@@ -18,12 +18,15 @@ The URL selects the `spytial-gdl` folder. The two names after `-a` tell the
 installer which clients should have access to that skill. To invoke it
 explicitly, use `$spytial-gdl` in Codex or `/spytial-gdl` in Claude Code.
 
+To install from a local checkout, copy the entire `skills/spytial-gdl/` directory
+into your project’s `.agents/skills/` for Codex or `.claude/skills/` for Claude Code.
+
 The repository also contains two optional skills. `spytial-operations` helps
 choose a layout rule, such as keeping children below their parents.
 `spytial-selectors` helps write the query that picks which nodes or edges
 the rule applies to. The main skill links to both as references. The command
 above installs only the main skill, directly in the clients’ skill directories,
-without a plugin. [Browse all three skills](https://github.com/sidprasad/spytial-gdl/tree/main/skills).
+without a plugin. [Read the authoring skill](https://github.com/sidprasad/spytial-gdl/blob/main/skills/spytial-gdl/SKILL.md) · [Browse all three skills](https://github.com/sidprasad/spytial-gdl/tree/main/skills)
 
 ## Write and edit a diagram
 
