@@ -21,6 +21,7 @@ for (const [page, examples, embed, docsLink] of [
     assert.ok(mainNav.includes(`href="${href}"`), `Main navigation includes ${href}`);
   }
 }
+assert.ok(landing.includes('href="./docs/agent-skill/"'), 'The homepage links to the agent skill guide');
 
 for (const slug of ['embedding', 'notation', 'requirements']) {
   assert.ok(docsConfig.includes(`${slug}.md`));
@@ -34,12 +35,20 @@ assert.equal(legacyTarget('#orientation', 'https://example.com/docs/'), null);
 assert.equal(legacyTarget('#/unknown', 'https://example.com/docs/'), null);
 assert.equal(legacyTarget('#//example.net', 'https://example.com/docs/'), null);
 
-const reference = read('docs/pages/requirements.md');
-const referenceExamples = [...reference.matchAll(/```spytial-gdl(?:-editable)?\n([\s\S]*?)```/g)];
+const graphExamples = (path) =>
+  [...read(path).matchAll(/^```spytial-gdl(?:-editable)?[ \t]*\r?\n([\s\S]*?)^```[ \t]*\r?$/gm)]
+    .map(([, source]) => source);
+const referenceExamples = graphExamples('docs/pages/requirements.md');
 assert.ok(referenceExamples.length >= 6, 'Every layout rule has a live example');
-for (const [, source] of referenceExamples) {
+for (const source of [
+  ...referenceExamples,
+  ...graphExamples('skills/spytial-gdl/SKILL.md'),
+  ...graphExamples('docs/pages/agent-skill.md'),
+]) {
   const compiled = compileSpytialGdl(source);
   assert.equal(compiled.ok, true, source);
+  assert.deepEqual(compiled.parseErrors, [], source);
+  assert.deepEqual(compiled.annotationErrors, [], source);
   const solved = solveSpytialGdl(core, compiled);
   assert.equal(solved.error, null, source);
   assert.deepEqual(solved.diagnostics, [], source);

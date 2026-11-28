@@ -8,6 +8,7 @@ and links to the relevant authoring, integration, and validation references.
 
 ## Start here
 
+- Installation, authoring, and diagrams in agent replies: https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/
 - Agent skill: https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-gdl/SKILL.md
 - Operations skill: https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-operations/SKILL.md
 - Selectors skill: https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-selectors/SKILL.md
