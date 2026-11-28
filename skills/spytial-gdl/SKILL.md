@@ -1,91 +1,95 @@
 ---
 name: spytial-gdl
-description: Author, edit, validate, export, or embed node-and-edge diagrams with Spytial-GDL. Use for requests for diagrams such as trees, flowcharts, and dependency graphs, for Mermaid flowchart or Graphviz DOT conversions, and when a graph helps explain an answer to the user. Honor the user's requested format.
+description: Write, edit, and embed Spytial-GDL diagrams in Markdown, HTML, and documentation sites. Use when authoring a node-and-edge diagram with spatial requirements, adding a graph to a project that uses Spytial-GDL, or converting a Mermaid flowchart or Graphviz DOT graph to GDL.
 ---
 
-# Draw graph diagrams with Spytial-GDL
+# Write and include Spytial-GDL
 
-1. Identify the nodes, edges, labels, and directions from the user's input.
-   Preserve isolated nodes. Write one edge per line and use stable node IDs.
-2. Keep the editable source in a `.gdl` file or a `spytial-gdl` Markdown
-   fence. Use spatial rules to express relationships that need to hold in the
-   drawing. An unconstrained graph is valid.
-3. Check the source using the commands below. For a conversational reply, a
-   temporary `.gdl` file is sufficient. Fix syntax errors, selectors that
-   miss their intended nodes or edges, and conflicts. Keep the intended graph
-   and report any rules you cannot resolve.
-4. For a diagram in a conversational explanation, present it in the reply.
-   Use a `spytial-gdl` fence for a host that renders it. If the host offers
-   an HTML preview that runs JavaScript, you can present the standalone HTML
-   export there. In a text-only reply, include the GDL source
-   in a `spytial-gdl` fence. Follow the user's format preference.
-   For a requested image, provide a PNG alongside the editable source and
-   inspect it for legibility, clipping, and the intended spatial relationships.
-   For GitHub Markdown, embed the PNG with descriptive alt text and link to the
-   `.gdl` source.
+Use a plain `.gdl` file for standalone source. When a diagram belongs in a
+document, author it in that document's fence or HTML container.
+
+## Write the graph
+
+Start with the relationships the reader needs to see. Write one edge per line.
+In `a -> b : calls`, `a` calls `b`. The edge label `calls` also selects those
+ordered pairs for layout rules. Reuse an ID for the same entity. Give distinct
+entities separate IDs even when they share a display label. Keep isolated nodes
+on their own lines.
+
+Relations, types, and classes share a namespace. Use distinct names such as
+`calls_api` and `Service`, with a leading letter followed by letters, digits,
+or underscores.
+
+Ask **what could a reader misread if two nodes traded places?** On a service
+map, the `calls` arrows may tell the whole story. Leave the nodes free to move
+unless their positions convey something or the author requests a layout.
+
+For an expression tree of `6 ÷ 2`, readers expect the operator above its
+operands and read those operands left to right. Label the edges by role so
+the same two rules work for other values.
 
 ```spytial-gdl
-alice[Alice]:::Person -> bob[Bob]:::Person : child
-alice -> cara[Cara]:::Person : child
-bob -> dana[Dana]:::Person : child
+divide[÷] -> numerator[6] : lhs
+divide -> denominator[2] : rhs
 
-@orientation(selector=child, directions=[below])
+@orientation(selector=lhs, directions=[below, left])
+@orientation(selector=rhs, directions=[below, right])
 ```
 
-Here `child` names the visible edge label and selects those same edges in the
-rule. Children must be below their parents. Sibling order is free. Use `_links`
-for all edges and types or classes for sets of nodes. Relation, type, and class
-names share a namespace. Use letters, digits, and underscores for these names,
-starting with a letter. Target the edges that carry a directional meaning.
-Orienting every edge of a cycle in one direction creates a conflict.
+Each direction places the **target relative to the source**. The operands can
+sit at different heights. To change the expression to `2 ÷ 2`, change
+`numerator[6]` to `numerator[2]`. The two occurrences still have distinct
+IDs and can occupy opposite sides.
 
-## Check source and export
+When editing, work in the existing source and preserve unrelated edges,
+comments, and rules. Choose the selector for the relationship that actually
+carries the requirement. `_links` selects every edge, including return edges.
+If a cycle conflicts with a direction rule, check which edges the selector
+matches. Keep the original relationships and report requirements that genuinely
+conflict.
 
-Set `skill_dir` to the absolute path of the directory containing this
-`SKILL.md`. Install its Node dependencies once per installation. The browser
-installation is needed for PNG export. If the skill directory is read-only,
-copy its `package.json` and `scripts/` into a writable temporary directory and
-use that directory as `skill_dir`.
-
-```sh
-npm --prefix "$skill_dir" install --no-package-lock
-npm --prefix "$skill_dir" exec -- playwright install chromium
-```
-
-Run these from the user's project, with paths chosen for the deliverable.
-
-```sh
-node "$skill_dir/scripts/render.mjs" diagram.gdl
-node "$skill_dir/scripts/render.mjs" diagram.gdl diagram.png
-node "$skill_dir/scripts/render.mjs" diagram.gdl diagram.html
-```
-
-The first command checks syntax, selectors, and constraints. Export also runs
-those checks and stops on errors. Review warnings before handing off.
-The HTML file opens directly in a browser and offers **Download PNG**. If the
-shell cannot launch Chromium, open this preview with the available browser to
-export the image. Keep the source local unless the user asks to share it. If
-the available tools cannot render the graph, return the `.gdl` source and
-report which check or export could not run.
+For Mermaid conversions, a `flowchart LR` header alone leaves positions free
+in GDL. Express any required direction in a rule and check conversion warnings.
+Translate DOT edges and relevant layout intent into GDL. See the
+[notation reference](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/notation.md).
+For grouping, alignment, or styles, consult the [layout requirements](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/requirements.md)
+and [language manifest](https://www.siddharthaprasad.com/spytial-gdl/spytial-gdl-language.json).
+The [operations guide](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-operations/SKILL.md)
+helps choose a rule. The [selectors guide](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-selectors/SKILL.md)
+helps express derived relationships without adding artificial edges.
 
 ## Embed in an existing site
 
-Use a `spytial-gdl` Markdown fence or HTML container and install the renderer
-in the host page. See the [embedding guide](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/embedding.md)
-for renderer setup, editable diagrams, and self-hosting. Verify the live diagram
-in the target host. Keep Mermaid support if other diagrams still use it.
+In Markdown, put the source in a `spytial-gdl` fence like the one above.
+Look for an existing Spytial-GDL renderer in the site’s layout or scripts.
+If the site is adding GDL, load the browser module once in the page or shared
+template. This is a complete HTML embed for the service map.
 
-## Look up syntax and operations
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/spytial-gdl/src/auto.js"></script>
+<div class="spytial-gdl">
+web[Web client] -> api[API] : calls
+</div>
+```
 
-- [Notation](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/notation.md)
-  covers IDs, labels, types, comments, and Mermaid flowchart compatibility.
-  Translate DOT into GDL. Check conversion diagnostics for Mermaid styling loss.
-- [Requirements](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/requirements.md)
-  covers orientation, alignment, grouping, cycles, styles, and conflicts.
-- [Language manifest](https://www.siddharthaprasad.com/spytial-gdl/spytial-gdl-language.json)
-  lists exact rule arguments and allowed values.
-- Use the [operations skill](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-operations/SKILL.md)
-  to choose a layout or styling rule and the
-  [selectors skill](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-selectors/SKILL.md)
-  to identify the nodes or edges it should affect. Both links work as
-  references with just the main skill installed.
+Ordinary diagrams support dragging. When readers should also edit the source,
+use a `spytial-gdl-editable` fence or add `data-editable` to the HTML container.
+Preview the actual page over HTTP(S). For a constrained diagram, try a drag
+that challenges its rule and one that should remain free. If a fence appears
+as text, inspect the generated markup and the host's renderer configuration.
+[Platform recipes and JavaScript API](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/embedding.md)
+
+For a visible diagram in a GitHub README, embed an exported PNG with alt text
+and link to the editable source. In a reply, use the host’s GDL renderer when
+available or include the source in a `spytial-gdl` fence. For an interactive
+file or a JavaScript-capable HTML preview, export standalone HTML.
+
+## Check source and export
+
+Compare the IDs, labels, and edge directions with the material being diagrammed.
+For each spatial claim, trace a concrete example (“the denominator stays right
+of the division sign”) and identify what can still move freely. Then check
+that the rules solve. A reversed operand can still produce a feasible layout.
+Use the bundled [checker and export commands](references/check-and-export.md)
+with the actual diagram source. Report unresolved diagnostics or checks you
+could not run.

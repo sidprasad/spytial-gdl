@@ -1,9 +1,9 @@
 # Use Spytial-GDL with your agent
 
-Install one skill, `spytial-gdl`, to [build a diagram for your project](#write-and-edit-a-diagram)
-or [use diagrams in an agent’s replies](#use-diagrams-in-agent-replies).
-Both Codex and Claude Code read the same instructions. The skill also includes
-a Node.js script the agent can run to check a graph or export it as HTML or PNG.
+Use the `spytial-gdl` skill to [write or edit a diagram](#write-and-edit-a-diagram)
+and [include it in a document or website](#include-a-diagram-in-a-document).
+Codex and Claude Code use the same instructions and checker. You can also
+[ask for GDL diagrams in agent replies](#use-diagrams-in-agent-replies).
 
 ## Install the skill
 
@@ -37,10 +37,15 @@ parser -> formatter[Formatter] : feeds
 @orientation(selector=feeds, directions=[right])
 ```
 
-Drag the parser to the right. Both consumers stay to its right because the
-rule applies to every `feeds` edge. To edit the diagram, ask “Add a linter
-that also takes the parser's output.” The new edge `parser -> linter[Linter] : feeds`
-picks up the same rule. [Graph notation](notation.md) · [Layout requirements](requirements.md)
+The two arrows say who consumes the parser’s output. The prompt also asks for
+a left-to-right reading order, so the agent adds a rule on `feeds`. Drag
+the parser toward either consumer. Both consumers stay to its right and can
+move independently up or down. If all you want to show is who consumes the
+output, the two edge lines are sufficient.
+
+To edit the diagram, ask “Add a linter that also takes the parser’s output.”
+The new edge `parser -> linter[Linter] : feeds` picks up the same rule.
+[Graph notation](notation.md) · [Layout requirements](requirements.md)
 
 Ask the agent to check the edited source and export an interactive HTML file.
 You can also run the bundled tool yourself. For the project installation above,
@@ -54,10 +59,25 @@ node "$skill_dir/scripts/render.mjs" pipeline.gdl pipeline.html
 ```
 
 Open `pipeline.html` in a browser to drag the nodes or download a PNG.
-To embed a live diagram in your own website, ask the agent to put the source
-in a `spytial-gdl` fence and load the renderer in the site template. The
-embedding guide includes a copyable script and setup for each platform.
-[Embed in a document](embedding.md#quick-start)
+
+## Include a diagram in a document
+
+> Add the pipeline diagram to the compiler section of our Markdown site.
+> Readers should be able to drag the nodes.
+
+On a site that already renders GDL, the agent can put the diagram directly
+in a `spytial-gdl` fence in that section. In an HTML document, the same
+source goes inside a `<div class="spytial-gdl">` element. A new site can
+load the renderer once in its shared template with this tag.
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/spytial-gdl/src/auto.js"></script>
+```
+
+Preview the page and drag the parser to check the reading order. For a GitHub
+README, ask the agent to embed the exported PNG with alt text and link to
+`pipeline.gdl`. GitHub displays a GDL fence as source. For setup in MkDocs,
+Jekyll, and other site generators, see the [embedding guide](embedding.md#platform-setup).
 
 ## Use diagrams in agent replies
 

@@ -63,7 +63,8 @@ If you have a checkout, you can also copy the whole `skills/spytial-gdl`
 folder into your project's `.claude/skills/` for Claude Code or
 `.agents/skills/` for Codex.
 
-Ask the agent to [write, edit, or embed a diagram](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/#write-and-edit-a-diagram).
+Ask the agent to [write or edit a diagram](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/#write-and-edit-a-diagram)
+or [include it in a document or website](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/#include-a-diagram-in-a-document).
 You can also [make Spytial-GDL your preference for diagrams in agent replies](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/#use-diagrams-in-agent-replies).
 
 ## Sequences of states
