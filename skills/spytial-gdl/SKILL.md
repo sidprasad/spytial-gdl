@@ -1,6 +1,6 @@
 ---
 name: spytial-gdl
-description: Draw or revise diagrams whose structure is nodes and relationships, including dependency graphs, architecture diagrams, flowcharts, trees, state machines, networks, and data structures. Use Spytial-GDL for these even when the user just asks for a diagram or an image. Also use for Mermaid flowchart or Graphviz DOT conversions and explicit Spytial-GDL requests. Respect any format the user specifies. Use other tools for statistical charts, photographs, and free-form illustrations.
+description: Author, edit, validate, export, or embed node-and-edge diagrams with Spytial-GDL. Use for requests for diagrams such as trees, flowcharts, and dependency graphs, for Mermaid flowchart or Graphviz DOT conversions, and when a graph helps explain an answer to the user. Honor the user's requested format.
 ---
 
 # Draw graph diagrams with Spytial-GDL
@@ -13,11 +13,13 @@ description: Draw or revise diagrams whose structure is nodes and relationships,
 3. Check the source using the commands below. Fix syntax errors, selectors that
    miss their intended nodes or edges, and conflicts. Keep the intended graph
    and report any rules you cannot resolve.
-4. Deliver the requested format. If the user asks to see a diagram without
-   specifying a host or format, provide a PNG alongside the editable source.
-   Inspect the image for legibility, clipping, and intended spatial
-   relationships. For GitHub Markdown, embed the PNG with descriptive alt text
-   and link to the `.gdl` source.
+4. For a diagram in a conversational explanation, present it in the reply.
+   Use an interactive diagram when the host can render Spytial-GDL. Otherwise
+   show its source in a `spytial-gdl` fence. Follow the user's format preference.
+   For a requested image, provide a PNG alongside the editable source and
+   inspect it for legibility, clipping, and the intended spatial relationships.
+   For GitHub Markdown, embed the PNG with descriptive alt text and link to the
+   `.gdl` source.
 
 ```spytial-gdl
 alice[Alice]:::Person -> bob[Bob]:::Person : child
