@@ -10,12 +10,15 @@ description: Author, edit, validate, export, or embed node-and-edge diagrams wit
 2. Keep the editable source in a `.gdl` file or a `spytial-gdl` Markdown
    fence. Use spatial rules to express relationships that need to hold in the
    drawing. An unconstrained graph is valid.
-3. Check the source using the commands below. Fix syntax errors, selectors that
+3. Check the source using the commands below. For a conversational reply, a
+   temporary `.gdl` file is sufficient. Fix syntax errors, selectors that
    miss their intended nodes or edges, and conflicts. Keep the intended graph
    and report any rules you cannot resolve.
 4. For a diagram in a conversational explanation, present it in the reply.
-   Use an interactive diagram when the host can render Spytial-GDL. Otherwise
-   show its source in a `spytial-gdl` fence. Follow the user's format preference.
+   Use a `spytial-gdl` fence for a host that renders it. If the host offers
+   an HTML preview that runs JavaScript, you can present the standalone HTML
+   export there. In a text-only reply, include the GDL source
+   in a `spytial-gdl` fence. Follow the user's format preference.
    For a requested image, provide a PNG alongside the editable source and
    inspect it for legibility, clipping, and the intended spatial relationships.
    For GitHub Markdown, embed the PNG with descriptive alt text and link to the
@@ -80,7 +83,9 @@ in the target host. Keep Mermaid support if other diagrams still use it.
 - [Requirements](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/requirements.md)
   covers orientation, alignment, grouping, cycles, styles, and conflicts.
 - [Language manifest](https://www.siddharthaprasad.com/spytial-gdl/spytial-gdl-language.json)
-  lists exact rule arguments and allowed values. Follow its links for the
-  [operations](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-operations/SKILL.md)
-  and [selector](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-selectors/SKILL.md)
-  guides when writing rules that need relational queries.
+  lists exact rule arguments and allowed values.
+- Use the [operations skill](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-operations/SKILL.md)
+  to choose a layout or styling rule and the
+  [selectors skill](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-selectors/SKILL.md)
+  to identify the nodes or edges it should affect. Both links work as
+  references with just the main skill installed.

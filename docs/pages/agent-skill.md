@@ -1,10 +1,9 @@
 # Use Spytial-GDL with your agent
 
-The `spytial-gdl` skill teaches Codex and Claude Code to write graph diagrams,
-check their layout requirements, and render them. You can ask the agent to
-[build a diagram for your project](#write-and-edit-a-diagram) or
-[use diagrams when it explains something to you](#use-diagrams-in-agent-replies).
-Both use the same installation.
+Install one skill, `spytial-gdl`, to [build a diagram for your project](#write-and-edit-a-diagram)
+or [use diagrams in an agent’s replies](#use-diagrams-in-agent-replies).
+Both Codex and Claude Code read the same instructions. The skill also includes
+a Node.js script the agent can run to check a graph or export it as HTML or PNG.
 
 ## Install the skill
 
@@ -15,9 +14,16 @@ the skill available across projects.
 npx skills add https://github.com/sidprasad/spytial-gdl/tree/main/skills/spytial-gdl -a claude-code codex
 ```
 
-To invoke it explicitly, use `$spytial-gdl` in Codex or `/spytial-gdl` in
-Claude Code. The installation includes the agent instructions and a script
-for checking diagrams and exporting them. [Browse the skill files on GitHub](https://github.com/sidprasad/spytial-gdl/tree/main/skills/spytial-gdl).
+The URL selects the `spytial-gdl` folder. The two names after `-a` tell the
+installer which clients should have access to that skill. To invoke it
+explicitly, use `$spytial-gdl` in Codex or `/spytial-gdl` in Claude Code.
+
+The repository also contains two optional skills. `spytial-operations` helps
+choose a layout rule, such as keeping children below their parents.
+`spytial-selectors` helps write the query that picks which nodes or edges
+the rule applies to. The main skill links to both as references. The command
+above installs only the main skill, directly in the clients’ skill directories,
+without a plugin. [Browse all three skills](https://github.com/sidprasad/spytial-gdl/tree/main/skills).
 
 ## Write and edit a diagram
 
@@ -55,6 +61,12 @@ embedding guide includes a copyable script and setup for each platform.
 
 ## Use diagrams in agent replies
 
+The skill gives the agent a way to write and check GDL. Your instructions
+tell it when to choose GDL over Mermaid. What you see depends on the chat
+client. A client that treats the fence as ordinary Markdown shows the source.
+A draggable graph inside the reply requires a renderer in the host. This
+repository supplies a browser renderer for websites and exported HTML files.
+
 For one conversation, tell the agent “When a diagram would help you explain
 something to me, use Spytial-GDL instead of Mermaid.” Then ask an ordinary
 question, such as “How does a change to the parser reach the other parts of
@@ -73,7 +85,6 @@ the source in a `spytial-gdl` code fence.
 
 For a personal default across projects, install the skill with `-g` and put
 the same instruction in `~/.codex/AGENTS.md` or `~/.claude/CLAUDE.md`.
-A chat needs a Spytial-GDL renderer to display an interactive fence. You can
-paste the source into the [playground](https://www.siddharthaprasad.com/spytial-gdl/playground/)
-or ask for a standalone HTML file to interact with it in a browser.
+To interact with a graph from a text-only reply, ask for a standalone HTML
+file or paste the source into the [playground](https://www.siddharthaprasad.com/spytial-gdl/playground/).
 [Codex instructions](https://developers.openai.com/codex/guides/agents-md/) · [Claude Code instructions](https://code.claude.com/docs/en/memory)
