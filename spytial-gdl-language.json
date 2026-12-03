@@ -1,12 +1,12 @@
 {
   "formatVersion": 1,
   "package": "spytial-gdl",
-  "packageVersion": "0.7.1",
+  "packageVersion": "0.7.2",
   "scope": "Graph authoring forms and annotation vocabulary. This is not a complete parser grammar or a JSON Schema for GDL text.",
   "upstream": {
-    "coreVersion": "6.8.3",
+    "coreVersion": "6.8.4",
     "layoutLanguageVersion": "2026-11-18",
-    "layoutManifest": "https://cdn.jsdelivr.net/npm/spytial-core@^6.8.3/docs/spytial-language.json",
+    "layoutManifest": "https://cdn.jsdelivr.net/npm/spytial-core@^6.8.4/docs/spytial-language.json",
     "selectorManifest": "https://cdn.jsdelivr.net/npm/simple-graph-query@3/docs/sgq-language.json",
     "note": "Upstream URLs follow compatible package ranges. The annotation vocabulary below is generated from the vendored schema at coreVersion. Selector support follows the engine loaded by the host."
   },
