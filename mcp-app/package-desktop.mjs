@@ -13,30 +13,30 @@ const dist = join(here, '..', 'dist');
 export async function packageDesktop(output = dist) {
   const staging = await mkdtemp(join(tmpdir(), 'spytial-desktop-'));
   try {
-    const codex = join(staging, 'spytial-codex');
+    const marketplace = join(staging, 'spytial-plugins');
     const claude = join(staging, 'spytial-claude');
-    const plugin = await packagePlugin(codex);
+    const plugin = await packagePlugin(marketplace);
 
     await mkdir(claude);
     await Promise.all([
-      ...['mcp-app', 'playground', 'LICENSE'].map(path => cp(join(plugin, path), join(claude, path), { recursive: true })),
+      ...['mcp-app', 'LICENSE'].map(path => cp(join(plugin, path), join(claude, path), { recursive: true })),
       copyFile(join(here, 'claude', 'manifest.json'), join(claude, 'manifest.json')),
     ]);
 
-    const codexArchive = join(staging, 'spytial-codex.zip');
+    const marketplaceArchive = join(staging, 'spytial-plugins.zip');
     const claudeBundle = join(staging, 'spytial-gdl.mcpb');
     await Promise.all([
-      run('zip', ['-qr', codexArchive, 'spytial-codex'], { cwd: staging }),
+      run('zip', ['-qr', marketplaceArchive, 'spytial-plugins'], { cwd: staging }),
       run('zip', ['-qr', claudeBundle, '.'], { cwd: claude }),
     ]);
 
     const archives = {
-      codex: join(output, 'spytial-codex.zip'),
+      marketplace: join(output, 'spytial-plugins.zip'),
       claude: join(output, 'spytial-gdl.mcpb'),
     };
     await mkdir(output, { recursive: true });
     await Promise.all([
-      copyFile(codexArchive, archives.codex),
+      copyFile(marketplaceArchive, archives.marketplace),
       copyFile(claudeBundle, archives.claude),
     ]);
     return archives;
@@ -47,6 +47,6 @@ export async function packageDesktop(output = dist) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const archives = await packageDesktop();
-  console.log(archives.codex);
+  console.log(archives.marketplace);
   console.log(archives.claude);
 }

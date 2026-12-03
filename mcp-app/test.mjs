@@ -34,20 +34,13 @@ function exchange(entry, ...requests) {
   });
 }
 
-test('MCP exposes the widget and every playground example', () => {
-  const [catalog, resources, ...results] = exchange(
-    server,
-    ['tools/list'], ['resources/list'], ...examples.map(example => toolCall({ example })),
-  );
+test('MCP exposes a source-only tool and the widget', () => {
+  const [catalog, resources] = exchange(server, ['tools/list'], ['resources/list']);
   const [tool] = catalog.tools;
   assert.equal(tool._meta.ui.resourceUri, uri);
-  assert.deepEqual(tool.inputSchema.properties.example.enum, examples);
+  assert.deepEqual(tool.inputSchema.required, ['source']);
+  assert.deepEqual(Object.keys(tool.inputSchema.properties), ['source', 'title']);
   assert.equal(resources.resources[0].mimeType, 'text/html;profile=mcp-app');
-  for (const [index, result] of results.entries()) {
-    assert.equal(result.isError, undefined, examples[index]);
-    assert.deepEqual(result.structuredContent.diagnostics, [], examples[index]);
-    assert.match(result.content[0].text, /Open in the Spytial playground/);
-  }
 });
 
 test('MCP accepts authored source and returns syntax and layout diagnostics', () => {
@@ -55,14 +48,16 @@ test('MCP accepts authored source and returns syntax and layout diagnostics', ()
     server,
     toolCall({ source: 'a[A] -> b[B]', title: 'My diagram' }),
     toolCall({ source: 'gdl-sequence\nstate {' }),
-    toolCall({ example: '../package.json' }),
+    toolCall({ example: 'binary-tree.gdl', source: 'a -> b' }),
     toolCall({ source: 'a -> b : next\nb -> a : next\n@orientation(selector=next, directions=[right])' }),
   );
   assert.equal(graph.structuredContent.title, 'My diagram');
   assert.equal(graph.structuredContent.source, 'a[A] -> b[B]');
+  assert.match(graph.content[0].text, /Open in the Spytial playground/);
   assert.equal(malformed.isError, true);
   assert.match(malformed.content[0].text, /Line \d/);
   assert.equal(unknown.isError, true);
+  assert.match(unknown.content[0].text, /source/);
   assert.ok(conflict.structuredContent.diagnostics.length > 0);
 });
 
@@ -133,23 +128,36 @@ test('the packaged plugin renders and supports drag on every example', { timeout
     const unpacked = spawnSync('unzip', ['-q', archive, '-d', marketplace], { encoding: 'utf8' });
     assert.equal(unpacked.status, 0, unpacked.error?.message ?? unpacked.stderr);
   }
-  const plugin = join(marketplace, 'spytial-codex', 'plugins', 'spytial-gdl');
+  const root = join(marketplace, 'spytial-plugins');
+  const claudeCatalog = JSON.parse(await readFile(join(root, '.claude-plugin', 'marketplace.json'), 'utf8'));
+  assert.equal(claudeCatalog.name, 'spytial-local');
+  const [catalogEntry] = claudeCatalog.plugins;
+  assert.equal(catalogEntry.name, 'spytial-gdl');
+  const plugin = join(root, catalogEntry.source);
   const config = JSON.parse(await readFile(join(plugin, 'mcp.json'), 'utf8'));
   const launch = config.mcpServers['spytial-gdl'];
   assert.equal(launch.type, 'stdio');
   assert.equal(launch.command, 'node');
   const [entry] = launch.args.map(arg => arg.replace('${PLUGIN_ROOT}', plugin));
-  const variants = [];
+  const codePlugin = JSON.parse(await readFile(join(plugin, '.claude-plugin', 'plugin.json'), 'utf8'));
+  assert.equal(codePlugin.name, catalogEntry.name);
+  const codeLaunch = codePlugin.mcpServers['spytial-gdl'];
+  assert.equal(codeLaunch.command, 'node');
+  assert.equal(codeLaunch.type, 'stdio');
+  const [codeEntry] = codeLaunch.args.map(arg => arg.replace('${CLAUDE_PLUGIN_ROOT}', plugin));
+  assert.equal(codeEntry, entry);
+  assert.match(await readFile(join(plugin, 'skills', 'spytial-diagrams', 'SKILL.md'), 'utf8'), /show_spytial_diagram/);
+  const fixtures = [];
   for (const name of examples) {
     const source = await readFile(new URL(`../playground/examples/${name}`, import.meta.url), 'utf8');
     const enabled = source.replace(/^%%\{\r?\n([\s\S]*?)^\}%%/m, '$1');
-    if (enabled !== source) variants.push({ name, source: enabled });
+    fixtures.push({ name, source });
+    if (enabled !== source) fixtures.push({ name, source: enabled, variant: true });
   }
   const [resource, ...results] = exchange(
     entry,
     ['resources/read', { uri }],
-    ...examples.map(example => toolCall({ example })),
-    ...variants.map(({ source }) => toolCall({ source })),
+    ...fixtures.map(({ source }) => toolCall({ source })),
   );
   const claude = JSON.parse(await readFile(join(marketplace, 'manifest.json'), 'utf8'));
   assert.equal(claude.server.type, 'node');
@@ -157,10 +165,10 @@ test('the packaged plugin renders and supports drag on every example', { timeout
   const [claudeEntry] = claude.server.mcp_config.args.map(arg => arg.replace('${__dirname}', marketplace));
   assert.equal(claudeEntry, join(marketplace, claude.server.entry_point));
   const [claudeResource, ...claudeExamples] = exchange(
-    claudeEntry, ['resources/read', { uri }], ...examples.map(example => toolCall({ example })),
+    claudeEntry, ['resources/read', { uri }], ...fixtures.map(({ source }) => toolCall({ source })),
   );
   assert.deepEqual(claudeResource, resource);
-  assert.deepEqual(claudeExamples, results.slice(0, examples.length));
+  assert.deepEqual(claudeExamples, results);
   const browser = await chromium.launch({
     executablePath: process.env.SPYTIAL_CHROMIUM_EXECUTABLE,
     args: process.env.SPYTIAL_TEST_SINGLE_PROCESS ? ['--single-process', '--no-zygote', '--disable-gpu', '--disable-software-rasterizer'] : [],
@@ -182,11 +190,11 @@ test('the packaged plugin renders and supports drag on every example', { timeout
   page.on('pageerror', error => errors.push(error.message));
 
   for (const [index, result] of results.entries()) {
-    const variant = variants[index - examples.length];
-    const name = variant?.name ?? examples[index];
+    const { name, source, variant } = fixtures[index];
     await t.test(`${name}${variant ? ' with layout rules enabled' : ''}`, async () => {
       assert.equal(result.isError, undefined, result.content[0].text);
       assert.deepEqual(result.structuredContent.diagnostics, []);
+      assert.equal(result.structuredContent.source, source);
       const frame = await showWidget(page, resource.contents[0], result);
       const graph = frame.locator('webcola-cnd-graph').first();
       assert.equal(await graph.getAttribute('theme'), 'dark');

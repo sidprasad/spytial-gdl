@@ -36,6 +36,6 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            dist/spytial-codex.zip
+            dist/spytial-plugins.zip
             dist/spytial-gdl.mcpb
           fail_on_unmatched_files: true

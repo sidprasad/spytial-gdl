@@ -1,28 +1,29 @@
 ---
 name: spytial-diagrams
-description: Use Spytial-GDL for interactive node-and-edge diagrams in conversation, including dependency graphs, trees, flowcharts, and sequences of graph states.
+description: Draw interactive diagrams of the user's code, data, or explanation with Spytial-GDL. Covers graphs, trees, dependency paths, and sequences of graph states.
 ---
 
-# Draw interactive Spytial diagrams
+# Draw diagrams from the user's subject
 
-When a graph would help explain an answer, use Spytial-GDL unless the user
-requests another format. Call the Spytial-GDL plugin's `show_spytial_diagram`
-tool with `source` and an optional `title`. The tool renders the diagram in the
-conversation on hosts with MCP Apps support. Use its source and playground link
-on text-only hosts.
+1. Use the conversation and inspect relevant files or data when needed.
+   Identify the entities and relationships that answer the user's question.
+2. Write GDL with a stable ID for each entity and a labeled edge for each
+   relevant relationship. Include isolated entities when they matter. Use
+   spatial rules for relationships that should persist as readers drag nodes.
+   For instance, this rule keeps each consumer below what feeds it.
 
-Preserve isolated nodes and use stable node IDs. This rule keeps the child
-below the parent as readers drag the nodes.
+   ```spytial-gdl
+   input[Input] -> parser[Parser] : feeds
+   parser -> ast[AST] : feeds
+   @orientation(selector=feeds, directions=[below])
+   ```
 
-```spytial-gdl
-parent[Parent] -> child[Child] : childOf
-@orientation(selector=childOf, directions=[below])
-```
+3. Call the Spytial-GDL plugin's `show_spytial_diagram` tool with the raw
+   `source` and an optional `title`. Read its diagnostics and correct syntax or
+   layout mistakes in the source. In text-only clients, share the returned
+   browser link when available and include the source when needed.
 
 For a sequence of complete snapshots, start with `gdl-sequence` and write one
-`state name { ... }` block per snapshot. For a built-in demo, pass `example`
-instead of `source`. The tool schema lists the filenames. Read diagnostics and
-correct mistakes in generated source before presenting it to the user.
-
-See the [notation and layout guides](https://www.siddharthaprasad.com/spytial-gdl/docs/)
-for syntax and rule references.
+`state name { ... }` block per snapshot. See the
+[notation and layout guides](https://www.siddharthaprasad.com/spytial-gdl/docs/)
+for exact syntax and rule references.

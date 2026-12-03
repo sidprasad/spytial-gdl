@@ -6,7 +6,6 @@ import * as core from 'spytial-core';
 import {
   compileGdlSequence, compileSpytialGdl, isGdlSequence, solveSpytialGdl, sourceDiagnostics,
 } from '../src/index.js';
-import { exampleInfo } from '../playground/examples.js';
 
 // The layout engine writes diagnostics to the console. Stdout is reserved for JSON-RPC.
 globalThis.console = new Console(process.stderr);
@@ -18,30 +17,21 @@ const resource = {
   mimeType: 'text/html;profile=mcp-app',
   _meta: { ui: { prefersBorder: true, csp: { resourceDomains: [iconCdn] } } },
 };
-const examples = await readFile(new URL('./examples.bundle.json', import.meta.url), 'utf8')
-  .then(JSON.parse)
-  .catch(async error => {
-    if (error.code !== 'ENOENT') throw error;
-    const { exampleManifest } = await import(new URL('../scripts/example-manifest.mjs', import.meta.url));
-    return exampleManifest();
-  });
 const tool = {
   name: 'show_spytial_diagram',
   title: 'Show interactive Spytial diagram',
   description: [
-    'Show a live node-and-edge diagram in the conversation when a graph helps explain the answer.',
-    'Pass either plain Spytial-GDL source or a built-in example filename.',
+    'Validate and render a node-and-edge diagram that you write for the user’s subject.',
+    'Inspect the relevant context, write Spytial-GDL source with the important nodes, relationships, and spatial rules, and pass it as source.',
     'Use this when asked for Spytial or when the user prefers it over Mermaid.',
-    ...examples.map(name => `${name} (${exampleInfo(name).title})`),
   ].join(' '),
   inputSchema: {
     type: 'object',
     properties: {
       source: { type: 'string', description: 'Raw Spytial-GDL or gdl-sequence source without a Markdown fence.' },
-      example: { type: 'string', enum: examples },
       title: { type: 'string' },
     },
-    oneOf: [{ required: ['source'] }, { required: ['example'] }],
+    required: ['source'],
     additionalProperties: false,
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
@@ -49,7 +39,8 @@ const tool = {
 };
 
 const instructions = [
-  'When a graph would help explain the answer and the user prefers Spytial-GDL, call show_spytial_diagram.',
+  'When a graph would help explain the answer and the user prefers Spytial-GDL, write source for the subject of their request and call show_spytial_diagram.',
+  'Use the actual entities and links from the conversation or the files you inspect. Pass the diagram as raw source.',
   'Use `parent[Parent] -> child[Child] : childOf` for an edge and `@orientation(selector=childOf, directions=[below])` to constrain its layout.',
   'For a sequence, start with `gdl-sequence` on its own line and put each complete snapshot in a `state name { ... }` block.',
   'Read the returned diagnostics and correct errors in generated source before presenting the diagram.',
@@ -65,17 +56,15 @@ function diagnosticText(diagnostic) {
   return `${location}${diagnostic.message.replace(/<\/?span\b[^>]*>/gi, '')}`;
 }
 
-async function showDiagram(args) {
+function showDiagram(args) {
   if (!args || typeof args !== 'object' || Array.isArray(args)) return toolError('Provide diagram arguments as an object.');
-  const { source, title, example } = args;
-  if ((source === undefined) === (example === undefined) ||
-      (source !== undefined && (typeof source !== 'string' || !source.trim())) ||
-      (example !== undefined && !examples.includes(example)) ||
+  const { source: gdl, title } = args;
+  if (Object.keys(args).some(key => !Object.hasOwn(tool.inputSchema.properties, key)) ||
+      typeof gdl !== 'string' || !gdl.trim() ||
       (title !== undefined && typeof title !== 'string')) {
-    return toolError('Provide one nonempty source or a built-in example filename, plus an optional title.');
+    return toolError('Provide nonempty Spytial-GDL source and an optional title.');
   }
 
-  const gdl = source ?? await readFile(new URL(`../playground/examples/${encodeURIComponent(example)}`, import.meta.url), 'utf8');
   const sequence = isGdlSequence(gdl);
   const compiled = sequence ? compileGdlSequence(gdl) : compileSpytialGdl(gdl);
   const sourceIssues = sequence ? compiled.diagnostics : sourceDiagnostics(compiled.annotationErrors, compiled.parseErrors);
@@ -91,7 +80,7 @@ async function showDiagram(args) {
     if (solved.error) issues.add(diagnosticText(solved.error));
   }
 
-  const name = title?.trim() || (example ? exampleInfo(example).title : 'Spytial diagram');
+  const name = title?.trim() || 'Spytial diagram';
   const summary = sequence ? `Spytial sequence with ${states.length} states.` : 'Interactive Spytial diagram.';
   const playground = 'https://www.siddharthaprasad.com/spytial-gdl/playground/#z=' +
     deflateRawSync(JSON.stringify({ m: gdl })).toString('base64url');
