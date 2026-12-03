@@ -15,3 +15,5 @@ div -> two[2] : rhs
 ```
 
 [Playground](https://www.siddharthaprasad.com/spytial-gdl/playground/) · [Documentation](https://www.siddharthaprasad.com/spytial-gdl/docs/) · [Agent skill guide](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/)
+
+[Install the desktop plugin for Codex or Claude](mcp-app/README.md).

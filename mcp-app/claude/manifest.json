@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "spytial-gdl",
+  "display_name": "Spytial-GDL",
+  "version": "0.1.0",
+  "description": "Render interactive graph diagrams and state sequences in Claude Desktop.",
+  "author": {
+    "name": "Siddhartha Prasad",
+    "url": "https://github.com/sidprasad"
+  },
+  "homepage": "https://www.siddharthaprasad.com/spytial-gdl/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "mcp-app/server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/mcp-app/server.mjs"]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  }
+}
