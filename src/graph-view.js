@@ -8,7 +8,7 @@ export async function configureGraphView(graphEl, editable, overrides) {
   // explicit viewOptions argument can update the presentation on any render.
   if (configured.has(graphEl) && overrides === undefined) return;
   if (typeof graphEl.setViewOptions !== 'function') {
-    throw new Error('GDL rendering requires spytial-core 6.8.3 or newer');
+    throw new Error('GDL rendering requires spytial-core 6.8.4 or newer');
   }
   const options = overrides || {};
   await graphEl.setViewOptions({

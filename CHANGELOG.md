@@ -7,6 +7,11 @@ is a fix.
 
 ## Unreleased
 
+## [0.7.2] — 2026-12-03
+
+- Require spytial-core 6.8.4 across npm and browser embeds. Refresh the vendored
+  schema and generated language metadata from that release.
+
 ## [0.7.1] — 2026-12-03
 
 - Require spytial-core 6.8.3 across npm and browser embeds. Refresh the vendored

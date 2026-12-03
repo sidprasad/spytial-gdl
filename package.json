@@ -1,6 +1,6 @@
 {
   "name": "spytial-gdl",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "A graph description language with layout requirements for live, interactive diagrams in Markdown or HTML.",
   "keywords": [
     "graph",
@@ -59,11 +59,11 @@
     "test:sequence": "node test/sequence.test.mjs && node test/sequence-dom.test.mjs"
   },
   "devDependencies": {
-    "spytial-core": "^6.8.3",
+    "spytial-core": "^6.8.4",
     "jsdom": "^26.1.0",
     "axe-core": "^4.10.3"
   },
   "peerDependencies": {
-    "spytial-core": "^6.8.3"
+    "spytial-core": "^6.8.4"
   }
 }
