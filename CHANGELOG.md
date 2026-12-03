@@ -7,26 +7,30 @@ is a fix.
 
 ## Unreleased
 
+## [0.7.1] — 2026-12-03
+
+- Require spytial-core 6.8.3 across npm and browser embeds. Refresh the vendored
+  schema and language manifest from that release.
+- Expand the agent skill and its guide for authoring and embedding diagrams.
+- Fix GitHub Pages deployment by deploying after the site artifact is built.
+
+## [0.7.0] — 2026-11-24
+
 - Add `gdl-sequence` documents with optional state ids, shared rules, a global
   policy in the source, and compact single/pair navigation that carries live
   arrangements forward or backward.
 - Require spytial-core 6.8.0 and refresh the vendored schema and generated
   language references for layout language 2026-11-18.
-
-## [0.7.0] — 2026-10-15
-
 - Put a clearly labeled example dropdown beside Apply in the playground.
 - Add multiline comments delimited by `%%{` and `}%%` on their own lines,
   including syntax highlighting and diagnostics for unmatched delimiters.
 - Commented-out annotations (`%%@name(...)`) no longer produce spec warnings.
-- Require spytial-core 6.5.1 and start its error details collapsed in the
-  playground and Markdown embeds. Users can expand the details when needed.
+- Start spytial-core error details collapsed in the playground and Markdown
+  embeds. Users can expand the details when needed.
 - Apply the shared compact graph controls to every GDL render path, including
   the playground and programmatic examples. Read-only diagrams use floating
   zoom/Fit controls; editable diagrams retain graph editing actions. Both render
   APIs accept `viewOptions` for explicit customization.
-- Refresh the vendored spytial-core schema and language manifest from 6.5.1;
-  the layout language version remains 2026-09-18.
 - Browser embeds load core's complete bundle, and the vendored annotation
   schema includes `@group(showLabel=…)`.
 - Float core's own zoom and fit buttons beside View source in read-only embeds,
