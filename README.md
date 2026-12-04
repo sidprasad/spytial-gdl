@@ -14,6 +14,6 @@ div -> two[2] : rhs
 @orientation(selector=rhs, directions=[below, right])
 ```
 
-[Playground](https://www.siddharthaprasad.com/spytial-gdl/playground/) · [Documentation](https://www.siddharthaprasad.com/spytial-gdl/docs/) · [Agent skill guide](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/)
+[Playground](https://www.siddharthaprasad.com/spytial-gdl/playground/) · [Documentation](https://www.siddharthaprasad.com/spytial-gdl/docs/) · [Use with an agent](https://www.siddharthaprasad.com/spytial-gdl/docs/agent-skill/)
 
 [Install the plugin for Codex, Claude Code, or Claude Desktop](mcp-app/README.md).

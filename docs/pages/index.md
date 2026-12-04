@@ -7,5 +7,5 @@ as you drag its nodes.
 - [Set layout requirements](requirements.md)
 - [Show a sequence of graph states](sequences.md)
 - [Embed a diagram in Markdown or HTML](embedding.md)
-- [Use the agent skill with Codex or Claude Code](agent-skill.md)
+- [Ask an agent to draw a diagram](agent-skill.md)
 - [Run the project locally](development.md)

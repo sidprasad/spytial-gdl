@@ -1,25 +1,22 @@
 # Graph description syntax
 
-Write nodes and edges as text. Add labels, types, or classes when you need them.
-Use [layout requirements](requirements.md) to say where graph elements belong.
+Describe the graph with node IDs and arrows. Use
+[layout requirements](requirements.md) to say where nodes should go.
 
-
-
-> **Names.** Edge labels, types, and classes can contain letters, digits, and
-> underscores, and must start with a letter. Edge labels, types, and classes
-> must have distinct names and cannot contain spaces and hyphens.
+> **Names.** Use letters, digits, and underscores for edge labels, types, and
+> classes. Start with a letter. Each name belongs to one of those categories.
 
 ## Edges
 
-Write one edge per line. Reuse an ID to connect edges to the same node:
+Write one edge per line and reuse an ID to connect edges to the same node.
 
 ```spytial-gdl
 A -> B
 B -> C
 ```
 
-A label after `:` names a relationship. A layout requirement can target every
-edge with that label (see [Selectors](requirements.md#selectors)):
+An edge label goes after `:`. The label selects every edge with that name.
+[Selectors](requirements.md#selectors)
 
 ```spytial-gdl
 A -> B : hit
@@ -29,21 +26,20 @@ A -> C : miss
 @orientation(selector=miss, directions=[below])
 ```
 
-
 ## Nodes, labels, and IDs
 
-Write `id[Display label]` when the visible label should differ from the ID used
-by edges:
+Write `id[Display label]` to give a node a label. Edges still refer to the ID.
+Display labels can include spaces.
 
 ```spytial-gdl
 cs2[CS 2] -> algorithms[Algorithms and Data Structures]
 cs2 -> systems[Systems]
 ```
-Display labels can 
 
 ## Types
 
-Add `:::Type` to assign a type to a set of nodes. 
+Add `:::Type` after a node’s ID or label. A type name selects every node of
+that type.
 
 ```spytial-gdl
 algorithms[Algorithms]:::Course -> fall[Fall term]:::Term
@@ -53,15 +49,13 @@ systems[Systems]:::Course      -> fall
 @atomStyle(selector=Term, borderStyle(color='#b85c38', width=2))
 ```
 
-`univ` selects every node, including those without an explicitly declared type. A node can only have
-one type.
+A node has at most one type. `univ` selects all nodes, including untyped nodes.
 
 ## Comments
 
-`%%` starts a line comment. Write requirements as bare `@name(...)` lines;
-`%%@name(...)` is a comment and does not apply a rule.
+`%%` starts a line comment. A rule prefixed with `%%` is commented out.
 
-For a multiline comment, put `%%{` and `}%%` on their own lines:
+For a multiline comment, put `%%{` and `}%%` on their own lines.
 
 ```text
 %%{
@@ -72,17 +66,15 @@ A -> B
 A -> C
 ```
 
-Everything inside the block is ignored, including graph statements and
-annotations. The delimiters may be indented. Blocks do not nest; the first
-`}%%` on its own line closes the block. An unclosed block reports an error at
-its opening line and ignores the remaining source.
+The parser skips the whole block. You can indent the delimiters. The first
+`}%%` on its own line ends the comment. If the block stays open, the parser
+reports an error at the opening line and skips the rest of the source.
 
 ## Mermaid compatibility
 
-These Mermaid flowchart forms parse, with the changes shown below. Unsupported
-diagram types and subgraphs stop compilation rather than showing a partial or
-misleading diagram. Other lost appearance or behavior is reported as a warning
-on the source line.
+Spytial-GDL accepts these Mermaid flowchart forms. Warnings mark styling or
+behavior dropped during parsing. Subgraphs and other Mermaid diagram types
+produce an error.
 
 | Mermaid form | read as |
 |---|---|
@@ -99,16 +91,15 @@ on the source line.
 
 For edge and node styling, use [style directives](requirements.md#style-blocks).
 
-
-
 ## Machine-readable reference
 
-The [language manifest](https://www.siddharthaprasad.com/spytial-gdl/spytial-gdl-language.json) lists authoring forms,
-requirement arguments, style blocks, and allowed values. It links to the upstream
-selector manifest. The same file is exported as `spytial-gdl/language.json`.
-Run `npm run manifest` to regenerate it; `npm test` checks that it is current.
+The manifest lists valid rule arguments and style options. Import it as
+`spytial-gdl/language.json` or download the JSON.
+[Language manifest](https://www.siddharthaprasad.com/spytial-gdl/spytial-gdl-language.json)
+
+Run `npm run manifest` to regenerate it after a language change.
 
 ## Next
 
-- [Layout requirements](requirements.md): arrange and style the graph.
-- [Embed in a document](embedding.md): render it in a page or from JavaScript.
+- [Arrange and style the graph](requirements.md)
+- [Render it in a page or from JavaScript](embedding.md)
