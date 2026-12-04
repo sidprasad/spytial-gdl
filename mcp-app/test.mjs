@@ -38,6 +38,7 @@ test('MCP exposes a source-only tool and the widget', () => {
   const [catalog, resources] = exchange(server, ['tools/list'], ['resources/list']);
   const [tool] = catalog.tools;
   assert.equal(tool._meta.ui.resourceUri, uri);
+  assert.equal(tool._meta['openai/ui'].preferredModelDisplayMode, 'inline');
   assert.deepEqual(tool.inputSchema.required, ['source']);
   assert.deepEqual(Object.keys(tool.inputSchema.properties), ['source', 'title']);
   assert.equal(resources.resources[0].mimeType, 'text/html;profile=mcp-app');

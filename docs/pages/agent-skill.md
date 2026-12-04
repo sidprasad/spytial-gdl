@@ -8,10 +8,11 @@ diagram as a `.gdl` file, embed it in a page, or use it in a reply.
 > Read the code and draw how the parser’s output reaches the type checker.
 > Use Spytial-GDL and keep each stage to the right of its input.
 
-In Codex and Claude Code, install the plugin to get the `spytial-gdl` skill
-and the MCP renderer together. The skill guides the agent in reading the code,
-choosing what to show, and writing GDL. It then directs the agent to pass that
-source to `show_spytial_diagram` and use any diagnostics to fix the diagram.
+Install the plugin to get the `spytial-gdl` skill and MCP renderer together
+in Codex Desktop or Claude Code. In Codex Desktop, use the plugin in a local
+chat so it can start the MCP server. The skill guides the agent in reading
+your code, choosing what to show, and writing GDL. The agent passes that
+source to `show_spytial_diagram` and uses any diagnostics to fix the diagram.
 [Install the plugin](https://github.com/sidprasad/spytial-gdl/blob/main/mcp-app/README.md#quick-setup)
 
 The MCP tool returns a widget for clients that can display it and a browser

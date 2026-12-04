@@ -35,7 +35,10 @@ const tool = {
     additionalProperties: false,
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  _meta: { ui: { resourceUri: resource.uri, visibility: ['model'] } },
+  _meta: {
+    ui: { resourceUri: resource.uri, visibility: ['model'] },
+    'openai/ui': { preferredModelDisplayMode: 'inline' },
+  },
 };
 
 const instructions = [

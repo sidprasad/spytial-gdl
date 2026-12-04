@@ -31,7 +31,10 @@ codex plugin marketplace add "$PWD/spytial-plugins"
 codex plugin add spytial-gdl@spytial-local
 ```
 
-In a new local chat, select **Spytial-GDL** from the `@` menu.
+Start a local Codex Desktop chat and select **Spytial-GDL** from the `@`
+menu. The plugin starts its MCP server on your computer. A `$spytial-gdl`
+skill mention loads the GDL authoring instructions.
+[Local MCP plugins](https://developers.openai.com/plugins/deploy/desktop-only)
 
 ### Claude Desktop
 
