@@ -146,7 +146,12 @@ test('the packaged plugin renders and supports drag on every example', { timeout
   assert.equal(codeLaunch.type, 'stdio');
   const [codeEntry] = codeLaunch.args.map(arg => arg.replace('${CLAUDE_PLUGIN_ROOT}', plugin));
   assert.equal(codeEntry, entry);
-  assert.match(await readFile(join(plugin, 'skills', 'spytial-diagrams', 'SKILL.md'), 'utf8'), /show_spytial_diagram/);
+  const skill = join(plugin, 'skills', 'spytial-gdl');
+  const originalSkill = new URL('../skills/spytial-gdl/', import.meta.url);
+  for (const file of ['SKILL.md', 'scripts/render.mjs', 'references/check-and-export.md']) {
+    assert.equal(await readFile(join(skill, file), 'utf8'), await readFile(new URL(file, originalSkill), 'utf8'));
+  }
+  assert.match(await readFile(join(skill, 'SKILL.md'), 'utf8'), /show_spytial_diagram/);
   const fixtures = [];
   for (const name of examples) {
     const source = await readFile(new URL(`../playground/examples/${name}`, import.meta.url), 'utf8');

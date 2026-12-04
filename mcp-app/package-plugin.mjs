@@ -1,5 +1,5 @@
-import { copyFile, cp, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { copyFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { buildWidget } from './build-widget.mjs';
@@ -28,6 +28,7 @@ const claudeMarketplace = {
 export async function packagePlugin(marketplaceRoot = output) {
   const root = join(marketplaceRoot, 'plugins', 'spytial-gdl');
   const serverDir = join(root, 'mcp-app');
+  const skillDir = join(root, 'skills', 'spytial-gdl');
   const codexCatalog = join(marketplaceRoot, '.agents', 'plugins');
   const claudeCatalog = join(marketplaceRoot, '.claude-plugin');
   const widget = await buildWidget();
@@ -43,9 +44,15 @@ export async function packagePlugin(marketplaceRoot = output) {
       banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
     }),
     cp(join(appDir, 'plugin'), root, { recursive: true }),
+    cp(join(repo, 'skills', 'spytial-gdl'), skillDir, {
+      recursive: true,
+      filter: path => !['node_modules', 'package-lock.json'].includes(basename(path)),
+    }),
     writeFile(join(serverDir, 'widget.bundle.html'), widget),
     copyFile(join(repo, 'LICENSE'), join(root, 'LICENSE')),
   ]);
+  // Remove the provisional reply-only skill from older unpacked builds.
+  await rm(join(root, 'skills', 'spytial-diagrams'), { recursive: true, force: true });
   await Promise.all([
     writeFile(join(codexCatalog, 'marketplace.json'), `${JSON.stringify(codexMarketplace, null, 2)}\n`),
     writeFile(join(claudeCatalog, 'marketplace.json'), `${JSON.stringify(claudeMarketplace, null, 2)}\n`),

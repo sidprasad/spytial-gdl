@@ -1,9 +1,10 @@
 # Spytial-GDL plugin
 
-Ask your agent to draw a graph of your code or data. The agent writes GDL and
-calls `show_spytial_diagram` to check and render it. A client that mounts the
-widget lets you drag nodes, zoom, and step through graph states. The tool also
-returns GDL source and a browser link for short diagrams.
+The Codex and Claude Code plugin installs the `spytial-gdl` skill and the MCP
+renderer together. The skill guides the agent in writing GDL from your code
+or data and calling `show_spytial_diagram` with that source. A client that
+displays the widget lets you drag nodes, zoom, and step through graph states.
+The tool also returns GDL source and a browser link for short diagrams.
 
 ## Quick setup
 
@@ -21,7 +22,7 @@ claude plugin install spytial-gdl@spytial-local
 ```
 
 In a new session, ask for a Spytial diagram or invoke
-`/spytial-gdl:spytial-diagrams`. Open the link in the reply to drag the graph.
+`/spytial-gdl:spytial-gdl`. Open the link in the reply to drag the graph.
 
 ### Codex Desktop
 
@@ -34,7 +35,8 @@ In a new local chat, select **Spytial-GDL** from the `@` menu.
 
 ### Claude Desktop
 
-Open `spytial-gdl.mcpb` and choose **Install**. You can also select the file
+The Claude Desktop extension provides the MCP tool and widget. Open
+`spytial-gdl.mcpb` and choose **Install**. You can also select the file
 under **Settings → Desktop app → Extensions → Manage → Install Extension**.
 Claude Desktop supplies Node.js for the extension.
 [Desktop extensions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)

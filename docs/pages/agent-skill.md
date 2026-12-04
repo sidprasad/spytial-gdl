@@ -3,10 +3,38 @@
 Ask Codex or Claude Code to turn a piece of code into a graph. You can save the
 diagram as a `.gdl` file, embed it in a page, or use it in a reply.
 
+## Use diagrams in agent replies
+
+> Read the code and draw how the parser’s output reaches the type checker.
+> Use Spytial-GDL and keep each stage to the right of its input.
+
+In Codex and Claude Code, install the plugin to get the `spytial-gdl` skill
+and the MCP renderer together. The skill guides the agent in reading the code,
+choosing what to show, and writing GDL. It then directs the agent to pass that
+source to `show_spytial_diagram` and use any diagnostics to fix the diagram.
+[Install the plugin](https://github.com/sidprasad/spytial-gdl/blob/main/mcp-app/README.md#quick-setup)
+
+The MCP tool returns a widget for clients that can display it and a browser
+link for short diagrams. Use that link from the Claude Code terminal. Inline
+display in Codex Desktop and Claude Desktop is still being tested. With the
+skill on its own, ask for an HTML export or paste the GDL source into the
+[playground](https://www.siddharthaprasad.com/spytial-gdl/playground/).
+
+To make Spytial-GDL your default for graphs in a project, add this preference to
+`AGENTS.md` for Codex or `CLAUDE.md` for Claude Code.
+
+```markdown
+Use the spytial-gdl skill for node-and-edge diagrams in replies.
+```
+
+For a default across projects, put the same preference in `~/.codex/AGENTS.md`
+or `~/.claude/CLAUDE.md`.
+[Codex instructions](https://developers.openai.com/codex/guides/agents-md/) · [Claude Code instructions](https://code.claude.com/docs/en/memory)
+
 ## Install the skill
 
-From your project, run the following with Node.js 22.20 or later. Add `-g` to
-install the skill for all your projects.
+To install the skill on its own, run the following from your project with
+Node.js 22.20 or later. Add `-g` to use it across projects.
 
 ```sh
 npx skills add https://github.com/sidprasad/spytial-gdl/tree/main/skills/spytial-gdl -a claude-code codex
@@ -46,36 +74,6 @@ node "$skill_dir/scripts/render.mjs" pipeline.gdl pipeline.html
 ```
 
 Open `pipeline.html` in a browser to drag the nodes or download a PNG.
-
-## Use diagrams in agent replies
-
-> Read the code and draw how the parser’s output reaches the type checker.
-> Use Spytial-GDL and keep each stage to the right of its input.
-
-Install the plugin to give the agent a renderer it can call in a reply. The
-agent writes GDL for the code or data you ask about and passes that source to
-`show_spytial_diagram`. The tool checks the diagram and returns the source, a
-widget, and a browser link for short diagrams.
-[Install the plugin](https://github.com/sidprasad/spytial-gdl/blob/main/mcp-app/README.md#quick-setup)
-
-In Claude Code’s terminal, open the browser link to drag the graph. In a desktop
-chat, the client can display the widget when it calls the MCP tool in the
-conversation. Inline rendering is still being tested in Codex Desktop and
-Claude Desktop. If your reply contains GDL source, you can paste it into the
-[playground](https://www.siddharthaprasad.com/spytial-gdl/playground/) or ask
-the agent to export an HTML file.
-
-To make Spytial-GDL your default for graphs in a project, add this preference to
-`AGENTS.md` for Codex or `CLAUDE.md` for Claude Code.
-
-```markdown
-Use Spytial-GDL for node-and-edge diagrams. Call show_spytial_diagram when it
-is available. In text replies, include the browser link or the GDL source.
-```
-
-For a default across projects, put the same preference in `~/.codex/AGENTS.md`
-or `~/.claude/CLAUDE.md`.
-[Codex instructions](https://developers.openai.com/codex/guides/agents-md/) · [Claude Code instructions](https://code.claude.com/docs/en/memory)
 
 ## Include a diagram in a document
 
