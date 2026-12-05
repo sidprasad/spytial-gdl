@@ -54,6 +54,21 @@ Inline rendering in Codex Desktop and Claude Desktop is still being tested.
 A successful inline test shows a `show_spytial_diagram` tool call and a
 draggable graph in the chat.
 
+## Try the widget in MCP Inspector
+
+Unzip `spytial-plugins.zip` and run this command from the directory containing
+`spytial-plugins/`. Use a current Node.js 22 or 24 release.
+
+```sh
+HOST=127.0.0.1 npx --yes @modelcontextprotocol/inspector@2.17.0 --web node \
+  "$PWD/spytial-plugins/plugins/spytial-gdl/mcp-app/server.mjs"
+```
+
+In the Inspector, connect to the server, open **Apps**, and select **Show
+interactive Spytial diagram**. Enter `parser[Parser] -> checker[Checker] : feeds`
+in **source** and click **Open App**. Drag either node inside the widget.
+[Inspector's MCP Apps guide](https://github.com/modelcontextprotocol/inspector/blob/main/docs/mcp-app-review.md)
+
 ## Build from source
 
 From the repository root, use Node.js 22 or newer and `zip`.

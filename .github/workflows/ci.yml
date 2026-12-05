@@ -46,6 +46,28 @@ jobs:
       - run: npm exec --prefix mcp-app -- playwright install --with-deps chromium
       - run: npm test --prefix mcp-app
       - run: npm --prefix mcp-app run package:desktop
+      - name: Test the packaged widget in MCP Inspector
+        env:
+          HOST: 127.0.0.1
+          MCP_AUTO_OPEN_ENABLED: 'false'
+        run: |
+          unzip -q dist/spytial-plugins.zip -d "$RUNNER_TEMP/spytial-inspector"
+          server="$RUNNER_TEMP/spytial-inspector/spytial-plugins/plugins/spytial-gdl/mcp-app/server.mjs"
+          npm exec --yes --package=@modelcontextprotocol/inspector@2.17.0 -- mcp-inspector --web node "$server" > "$RUNNER_TEMP/inspector.log" 2>&1 &
+          inspector_pid=$!
+          trap 'kill "$inspector_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 120); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:6274/; then break; fi
+            if ! kill -0 "$inspector_pid" 2>/dev/null; then tail -50 "$RUNNER_TEMP/inspector.log"; exit 1; fi
+            sleep 1
+          done
+          node --test mcp-app/test/inspector.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spytial-inspector
+          path: dist/inspector/*.png
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: agent-plugins
