@@ -2,15 +2,14 @@
 
 ## Selectors
 
-Selectors come in two types: **unary** (sets of nodes) and **binary** (sets of
-pairs of nodes).
+A unary selector picks nodes. A binary selector picks ordered pairs of nodes.
 
 1. **Node IDs and types are unary selectors.** `A` selects the node `A`.
    `univ` selects all nodes. `Person` selects all nodes of type `Person`.
    A class name selects all nodes in that class.
-2. **Edge names are binary selectors.** For `A -> B : child`, `child` selects
-   the pair `(A, B)`. It includes every pair joined by an edge named `child`.
-   `_links` selects all edges; `_` selects unlabeled edges.
+2. **Edge names are binary selectors.** The label `child` selects `(A, B)` in
+   `A -> B : child` and all other pairs joined by a `child` edge. `_links`
+   selects all edges. `_` selects unlabeled edges.
 3. **Selectors can be composed relationally** using the
    [SGQ](https://github.com/sidprasad/simple-graph-query) /
    [Forge](https://forge-fm.org/) language.
@@ -41,7 +40,7 @@ For `A -> B`, this places `B` relative to `A`.
 | `directlyAbove`, `directlyBelow` | Above or below, on the same vertical line. |
 | `directlyLeft`, `directlyRight` | Left or right, on the same horizontal line. |
 
-Combine directions: `[below, right]` means below and to the right.
+Use `[below, right]` to place the second node below and to the right.
 
 ```spytial-gdl-editable
 A -> B : child
@@ -69,7 +68,7 @@ B -> C : next
 
 ### cyclic: arrange a cycle in a ring { #cyclic }
 
-Arrange a cycle as a ring.
+Use `cyclic` on a selector whose pairs form a cycle.
 
 | Option | Values | Meaning |
 |---|---|---|
@@ -88,8 +87,8 @@ D -> A
 
 ### group: enclose nodes in a region { #group }
 
-Draw a labeled region around selected nodes. A unary selector makes one group;
-a binary selector makes one group for each distinct first node in its pairs.
+Draw a labeled region around selected nodes. A unary selector makes one
+group. A binary selector makes one group for each distinct first node.
 
 | Option | Values | Meaning |
 |---|---|---|

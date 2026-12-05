@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "spytial-gdl",
+  "version": "0.1.0",
+  "description": "Explain graphs with interactive Spytial-GDL diagrams you can drag while preserving layout rules.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Spytial-GDL",
+        "shortDescription": "Draw live graph diagrams with layout rules"
+      }
+    }
+  }
+}

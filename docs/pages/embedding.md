@@ -1,20 +1,17 @@
 # Embed in a document
 
-Add a live graph diagram to an HTML page or a Markdown site.
-
-For a collection of graph snapshots, use a [`gdl-sequence` fence](sequences.md)
-or the `mountGdlSequence` API. State ids are optional, with one global policy
-and shared rules before the blocks.
+Embed a graph in HTML or Markdown so readers can drag its nodes. To show
+several snapshots of the same graph, use a [sequence](sequences.md).
 
 ## Quick start
 
-Add the renderer once to your HTML page or Markdown site's template:
+Load the renderer in your HTML page or Markdown site template.
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/spytial-gdl/src/auto.js"></script>
 ```
 
-Then write a fenced block in your document:
+Write the graph in a `spytial-gdl` fence.
 
 ````markdown
 ```spytial-gdl
@@ -22,17 +19,15 @@ A -> B
 ```
 ````
 
-The script renders each `spytial-gdl` block after Markdown becomes HTML.
-ES modules cannot run from a `file://` URL, so serve the page over HTTP(S). See
-[platform setup](#platform-setup).
+Serve the page over HTTP or HTTPS so the browser can load the module.
+[Platform setup](#platform-setup)
 
 ## Diagram size and resizing
 
-Embedded diagrams fill the available width and start at 360 pixels high by
-default. Set `data-height` to a pixel count such as `260` or a CSS length such as
-`28rem` or `60vh`. Use `data-height` on its own for a fixed height. Add
-`data-resizable` to let readers drag the bottom-right handle to adjust the
-height in browsers that support native resize handles.
+Diagrams fill the available width and start at 360 pixels high. Set
+`data-height` to a pixel count (`260`) or a CSS length (`28rem`, `60vh`).
+Add `data-resizable` to let readers resize the diagram where the browser
+supports a resize handle.
 
 ```html
 <div class="spytial-gdl" data-height="260" data-resizable>
@@ -161,7 +156,7 @@ Without `#:exclude-tags`, `decode-paragraphs` changes the block structure and
 
 Pollen requires balanced braces. Use `◊spytial-gdl|{ … }|` for unbalanced braces.
 
-### Potential Platform issues
+### Potential platform issues
 
 #### Smart punctuation
 
@@ -183,11 +178,10 @@ set `observe: false` and call `renderSpytialGdls(root)` from `src/markdown.js`.
 
 #### Content Security Policy
 
-The drop-in tag loads spytial-core, d3, and WebCola from jsDelivr. If your CSP
-blocks the CDN, load spytial-core yourself and call
-`autoRender({ injectEngine: false })`. If loading
-fails, the source remains visible and a notice appears above the block and in
-the console.
+The script loads the spytial-core browser bundle from jsDelivr. If your
+content security policy blocks the CDN, load the bundle yourself and call
+`autoRender({ injectEngine: false })`. If loading fails, the source stays
+visible and the page displays an error.
 
 #### Static Markdown hosts
 
@@ -229,8 +223,6 @@ A -> C
 @orientation(selector=_links, directions=[below])
 `);
 ```
-
-The full export surface:
 
 | export | kind |
 |---|---|
@@ -281,16 +273,12 @@ renderSpytialGdl(graphEl, source, opts?) → Promise<result>
 | `viewOptions` | compact controls | spytial-core view options; for example `{ toolbar: 'full' }` restores its full toolbar, or `{ toolbar: 'none' }` hides its controls. |
 | `preservePositions` | `false` | On a rerender of the same graph, pass its current positions and viewport to spytial-core's `renderLayout` as `priorPositions`. New rules settle from the arrangement already on screen. |
 
-All GDL render paths share the same presentation defaults. Read-only diagrams
-show spytial-core's **+, −, and Fit** controls in the lower-right corner; editable
-diagrams keep compact controls and graph editing actions. This applies to the
-playground and programmatic examples as well as Markdown and HTML embeds.
-Markdown/HTML wrappers additionally provide the source disclosure; callers with
-their own source editor retain that editor.
+Read-only diagrams show **+, −, and Fit** in the upper-right corner.
+Editable diagrams add graph editing controls. Markdown and HTML embeds also
+let readers open the GDL source.
 
-An explicit `viewOptions.toolbar` uses spytial-core's usual toolbar placement. Defaults
-are applied once per graph element, so re-rendering source preserves later host
-customizations. Pass `viewOptions` again to update them on a subsequent render.
+Set `viewOptions.toolbar` to use spytial-core’s toolbar placement. Pass
+`viewOptions` again to update the controls on a later render.
 
 #### The result object
 
@@ -317,30 +305,23 @@ customizations. Pass `viewOptions` again to update them on a subsequent render.
 
 #### Where diagnostics appear
 
-For a rendered diagram, Mermaid syntax warnings appear in the graph element's
-built-in, expandable warning panel alongside spytial-core's layout warnings.
-For `spytial-gdl` Markdown fences and HTML blocks handled by `autoRender`, a
-band below the diagram also shows warnings and errors with source line numbers.
-Constraint conflict details start collapsed; select Show details to expand them.
-The playground shows the first diagnostic in its status line and logs the full
-list to the browser console.
+The graph’s warning panel shows Mermaid and layout warnings. Markdown and
+HTML embeds also show warnings and errors with source line numbers below the
+diagram. Select **Show details** to inspect a constraint conflict. In the
+playground, the status line shows the first diagnostic and the console shows
+the full list.
 
-Direct calls to `renderSpytialGdl` or `renderSpytialGdlEditable` return the full
-list in `result.diagnostics` and display warnings in the graph element's panel;
-they do not print diagnostics to the console. A host should use the returned
-list to display errors, including unsupported Mermaid syntax that prevents a
-layout from rendering. Mermaid parser warnings are also in `parseErrors`; the
-separate `warnings` result field contains only raw warnings from spytial-core.
+If you call the rendering API directly, use `result.diagnostics` to display
+errors and warnings. The `warnings` field contains spytial-core warnings.
+Mermaid parser warnings also appear in `parseErrors`.
 
 When `source` has no nodes or contains unsupported Mermaid diagram syntax, you get
 `{ applied: false, reason, parsed, annotationErrors, parseErrors, diagnostics }` instead.
 
 #### Re-rendering
 
-The read-only view does not auto-re-render. To update a diagram, call
-`renderSpytialGdl` again on the same element with new source; that's what the
-playground does on ⌘⏎. For live editing with a notation round-trip, use
-[`renderSpytialGdlEditable`](#editable-diagrams) instead.
+Call `renderSpytialGdl` again on the same element to apply new source. Use
+`renderSpytialGdlEditable` when edits to the graph should update the source.
 
 ```spytial-gdl
 A:::Person -> B:::Person : knows
@@ -353,9 +334,7 @@ C -> A : knows
 
 ### Composing rules: registry and YAML
 
-Inline requirements and styling rules are the primary authoring model, but they compose with two
-lower-level inputs through the shared `mergeSpecStrings` concat. The resolution
-order, per render:
+The renderer combines rules in this order.
 
 1. specs registered with `registerSpec` for the classes used in this source, plus
    any `opts.extraSpec`;
@@ -377,19 +356,15 @@ await renderSpytialGdl(g, 'a:::Box -> b:::Box\nclass a,b server', {
 });
 ```
 
-`mergeSpecStrings([...])` is the same concat the registry uses, exposed for callers
-who assemble specs themselves. `clearRegistry()` empties the per-class registry,
-which can be used between independent renders or tests.
+Use `mergeSpecStrings([...])` to combine specs yourself. Use
+`clearRegistry()` to remove registered class specs between renders or tests.
 
 ### extractAnnotations and serializeToSpytialGdl
 
-The two ends of the pipeline, usable standalone:
-
-- `extractAnnotations(rawSource)` returns
-  `{ source, specYaml, annotationLines, errors }`, lifting the `@…` lines out and
-  compiling them to authoring YAML.
-- `serializeToSpytialGdl(value, { annotations })` returns notation text, turning a
-  `{ atoms, relations }` value back into spytial-gdl source.
+- `extractAnnotations(rawSource)` compiles the inline rules to YAML and returns
+  `{ source, specYaml, annotationLines, errors }`.
+- `serializeToSpytialGdl(value, { annotations })` converts an
+  `{ atoms, relations }` value to GDL source.
 
 ### compileSpytialGdl
 
@@ -408,21 +383,15 @@ const { ok, datum, rules, hiddenRelations, annotationMeta, annotationErrors } =
 - `rules` — the complete layout spec as YAML, with every source already merged
   (registered class specs, inline `@` rules, `opts.rules`) and the selector-only
   relations already hidden. This is the exact string handed to the engine. Each
-  inline rule carries a `source` block with its original text
-  and line, which spytial-core 5.4+ cites in conflict reports; pass
-  `{ provenance: false }` for the bare rules.
+  inline rule carries its original text and line for conflict reports. Pass
+  `{ provenance: false }` to omit that information.
 - `annotationMeta` — one record per compiled `@` rule (`line`, `name`, the
   `selectors` it names), which is how an engine diagnostic is mapped back to a
   line.
 - `annotationErrors` — malformed or unknown `@` rules with their source lines.
 - `ok` is `false`, with a `reason`, when the source parses to no nodes.
 
-To put the compiled diagram through the engine without a DOM, `solveSpytialGdl(spytial, compiled, opts)`
-takes the engine module (`window.spytialcore`, or `await import('spytial-core')`) and
-returns `{ layout, error, selectorErrors, warnings, diagnostics, rules, … }`, the
-same solve both render paths perform. That is what
-`test/engine-diagnostics.test.mjs` runs against the installed core.
-
-Both render paths call this, so what you get here is what a diagram gets. The
-[conformance tests](https://github.com/sidprasad/spytial-gdl/blob/main/test/conformance.test.mjs)
-use this path to check what the requirements entail without rendering.
+Run `solveSpytialGdl(spytial, compiled, opts)` to solve the graph without a
+DOM. Pass `window.spytialcore` or `await import('spytial-core')` as the engine.
+The function returns the layout and diagnostics used by both renderers.
+[Conformance tests](https://github.com/sidprasad/spytial-gdl/blob/main/test/conformance.test.mjs)

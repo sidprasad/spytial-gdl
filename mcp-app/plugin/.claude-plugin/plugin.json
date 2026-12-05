@@ -1,0 +1,15 @@
+{
+  "name": "spytial-gdl",
+  "version": "0.1.0",
+  "description": "Turn the subject of your conversation into a Spytial-GDL graph or state sequence.",
+  "author": {
+    "name": "Siddhartha Prasad"
+  },
+  "mcpServers": {
+    "spytial-gdl": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-app/server.mjs"]
+    }
+  }
+}

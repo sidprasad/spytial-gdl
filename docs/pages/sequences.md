@@ -1,10 +1,8 @@
 # Sequences of states
 
-A `gdl-sequence` contains complete graph snapshots under one layout policy.
-Use it for a data structure before and after an operation, successive steps of
-an algorithm, or revisions of a dependency graph. Node ids connect the same
-objects across snapshots, so an arrangement you drag can help you inspect the
-next state or return to an earlier one.
+Use a `gdl-sequence` to show how a graph changes. In this list, B is inserted
+between A and C, then D is added at the end. Reuse node IDs across states so
+the viewer can carry their positions forward or backward.
 
 ```gdl-sequence
 policy: stability
@@ -28,26 +26,23 @@ state after {
 }
 ```
 
-Try dragging A before moving forward and backward. The one-pane/two-pane buttons
-switch between **One state** and **Two states**.
+Drag A, then move to the next state and back. Choose **Two states** to
+compare consecutive snapshots.
 
 ## State blocks and shared rules
 
-Write `state { ... }` or `state name { ... }`. An id is optional; if supplied,
-it must be unique within the sequence. Use letters, digits, underscores or
-hyphens, starting with a letter or underscore. Position in the source determines
-order: `state s10` before `state s2` is still the first state. The viewer always
-shows the position, including for anonymous states.
+Write `state { ... }` or `state name { ... }`. Names are optional, and each
+name must be unique in the sequence. Use letters, digits, underscores, or
+hyphens, starting with a letter or underscore. The states appear in source
+order.
 
-Each block is a **complete graph**. Repeat the nodes, edges, labels, types and
-classes you want in that snapshot. A node missing from the next block disappears;
-`state {}` is an empty graph. Reuse a node's id to preserve its identity across
-states. State ids name whole snapshots and do not establish node identity.
+Each block is a complete graph. Write all the nodes, edges, labels, types,
+and classes for that state. A missing node disappears, and `state {}` is empty.
+Node IDs establish identity across states.
 
-Put shared `@annotations` before the first state. They apply to every block and
-combine with annotations inside that block. Local rules accumulate with shared
-rules; there are no overrides. Conflicting requirements are reported as they
-are for an ordinary GDL graph. Graph declarations belong inside state blocks.
+Put rules that apply to every state before the first block. Put graph
+declarations and rules for one state inside its block. Within each state, the
+layout must satisfy both sets of rules.
 
 A type, class or relation used anywhere in the collection can be empty in
 another state. A shared rule selecting it then has nothing to apply to there.
@@ -73,10 +68,9 @@ move the other. Select a pane's header, or interact with its graph, to keep that
 pane when switching to One state. Switching to Two states at the last state
 shows its predecessor on the left.
 
-Switching views fits each camera to its new pane size while keeping node
-positions. Navigation within a view carries the departing camera and fits it
-when a node would be clipped, using core's public bounds/viewport APIs. The
-graph's **Fit** control is also available for manual adjustment.
+Switching views fits the graph to its new pane while keeping node positions.
+Navigation keeps the current pan and zoom, then fits the graph if a node would
+be clipped. You can also use **Fit**.
 
 Returning to a state lays it out from the arrangement you just left. There is
 no saved canonical layout per state and no recall of positions for nodes absent
@@ -97,15 +91,14 @@ whole collection. To change it, edit `policy:` and apply the updated source.
 | `change_emphasis` | Retain unchanged nodes and perturb nodes whose incident connections changed |
 | `random_positioning` | Seed nodes at random positions in the visible area |
 
-These are spytial-core's policies. GDL scopes stability hints to the departing
-snapshot so independent embeds and paired panes do not share core's brief
-absent-node recall. Core owns layout, drag constraints and policy transforms.
+Spytial-core implements these policies. With `stability`, each view carries
+positions from the graph you just left.
 
 ## Playground and embedding
 
-Choose **A list across states** in the [playground](../../playground/). In a
-playground `.gdl` file, put `gdl-sequence` on the first non-comment line so the
-editor can distinguish the sequence from an ordinary graph. Edit the state
+Choose **A list across states** in the playground. In a playground `.gdl`
+file, put `gdl-sequence` on the first non-comment line to load the sequence
+viewer. [Playground](https://www.siddharthaprasad.com/spytial-gdl/playground/) Edit the state
 blocks in the source and press Apply. The structural graph editor is available
 for individual graph documents.
 

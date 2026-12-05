@@ -1,6 +1,6 @@
 ---
 name: spytial-gdl
-description: Write, edit, and embed Spytial-GDL diagrams in Markdown, HTML, and documentation sites. Use when authoring a node-and-edge diagram with spatial requirements, adding a graph to a project that uses Spytial-GDL, or converting a Mermaid flowchart or Graphviz DOT graph to GDL.
+description: Write, render, and embed Spytial-GDL diagrams. Use for graphs of the user's code or data in a reply, diagrams with spatial requirements in a project, or conversions from Mermaid flowcharts or Graphviz DOT.
 ---
 
 # Write and include Spytial-GDL
@@ -10,7 +10,8 @@ document, author it in that document's fence or HTML container.
 
 ## Write the graph
 
-Start with the relationships the reader needs to see. Write one edge per line.
+Read the relevant code, data, or conversation. Pick the relationships the
+reader needs to see and write one edge per line.
 In `a -> b : calls`, `a` calls `b`. The edge label `calls` also selects those
 ordered pairs for layout rules. Reuse an ID for the same entity. Give distinct
 entities separate IDs even when they share a display label. Keep isolated nodes
@@ -58,6 +59,21 @@ The [operations guide](https://www.siddharthaprasad.com/spytial-gdl/skills/spyti
 helps choose a rule. The [selectors guide](https://www.siddharthaprasad.com/spytial-gdl/skills/spytial-selectors/SKILL.md)
 helps express derived relationships without adding artificial edges.
 
+## Show a diagram in a reply
+
+Write GDL for the user's subject. For a sequence, start with `gdl-sequence`
+and give each snapshot a complete `state { ... }` block.
+
+Call the registered MCP tool `show_spytial_diagram` with the GDL as raw
+`source` and an optional `title`. Read the returned diagnostics, fix mistakes
+in the source, and call the tool again. If the client displays the widget,
+refer to it in the reply. In a text client, share the returned browser link
+when available. Include the GDL source when the link is unavailable or the
+user wants to edit it.
+
+If the MCP tool is unavailable, use a `spytial-gdl` source fence or export
+standalone HTML with the commands below.
+
 ## Embed in an existing site
 
 In Markdown, put the source in a `spytial-gdl` fence like the one above.
@@ -79,10 +95,8 @@ that challenges its rule and one that should remain free. If a fence appears
 as text, inspect the generated markup and the host's renderer configuration.
 [Platform recipes and JavaScript API](https://www.siddharthaprasad.com/spytial-gdl/docs/pages/embedding.md)
 
-For a visible diagram in a GitHub README, embed an exported PNG with alt text
-and link to the editable source. In a reply, use the host’s GDL renderer when
-available or include the source in a `spytial-gdl` fence. For an interactive
-file or a JavaScript-capable HTML preview, export standalone HTML.
+For a GitHub README, embed an exported PNG with alt text and link to the
+editable source.
 
 ## Check source and export
 
