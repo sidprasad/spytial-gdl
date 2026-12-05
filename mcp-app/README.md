@@ -36,6 +36,16 @@ menu. The plugin starts its MCP server on your computer. A `$spytial-gdl`
 skill mention loads the GDL authoring instructions.
 [Local MCP plugins](https://developers.openai.com/plugins/deploy/desktop-only)
 
+### ChatGPT Work chats
+
+To call the tool in a Work chat, connect the server to ChatGPT. For a private
+server, set up a Secure MCP Tunnel with the stdio command
+`node /absolute/path/to/spytial-plugins/plugins/spytial-gdl/mcp-app/server.mjs`.
+Keep the tunnel client running. In **ChatGPT Plugins → Add custom MCP server**,
+choose **Tunnel**, select the tunnel, and create and install the plugin. Select
+it with `@` in the chat. The tool list should include `show_spytial_diagram`.
+[OpenAI's tunnel setup](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) · [Connect and test a plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt)
+
 ### Claude Desktop
 
 The Claude Desktop extension provides the MCP tool and widget. Open
@@ -81,8 +91,7 @@ npm --prefix mcp-app run package:desktop
 
 The archives appear in `dist/`. Run `npm --prefix mcp-app run package` for an
 unpacked marketplace. To run the MCP server over stdio, use
-`node mcp-app/server.mjs`. ChatGPT on the web can connect through a
-[Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels).
+`node mcp-app/server.mjs`.
 
 The widget bundles the renderer. Spytial’s CDN-backed icon packs load from
 jsDelivr. The host’s resource policy controls access to external icons.

@@ -14,7 +14,7 @@ test('MCP Inspector runs the packaged tool and displays a draggable graph', asyn
   const screenshot = name => page.screenshot({ path: new URL(name, output).pathname });
   try {
     await page.goto('http://127.0.0.1:6274/');
-    await page.getByLabel(/^Connect or disconnect /).click();
+    await page.getByRole('switch', { name: /^Connect or disconnect / }).press('Space');
     await page.locator('[data-testid="connection-status"][data-status="connected"]').waitFor();
     await page.locator('label[for$="-Apps"]').click();
     await page.getByText('Show interactive Spytial diagram', { exact: true }).first().click();
@@ -33,7 +33,9 @@ test('MCP Inspector runs the packaged tool and displays a draggable graph', asyn
     await screenshot('after-drag.png');
   } catch (error) {
     await screenshot('failure.png');
-    console.error(await page.locator('body').innerText());
+    for (const frame of page.frames()) {
+      console.error(await frame.locator('body').innerText({ timeout: 2000 }).catch(() => 'Frame unavailable'));
+    }
     throw error;
   }
 });
